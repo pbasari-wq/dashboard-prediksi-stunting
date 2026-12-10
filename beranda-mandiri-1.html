@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard Stunting LSTM &mdash; Beranda</title>
+<style>
+  :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body{margin:0;font-family:system-ui,sans-serif;background:#f9f9f7}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+</style>
+<style>
+:root{
+  --ground:#F1F5F5; --surface:#FFFFFF; --sunk:#E7EFEF;
+  --ink:#122428; --ink2:#41575C; --ink3:#6C8288;
+  --line:#D2E0E0; --line2:#B5CBCB;
+  --teal:#046A74; --teal2:#00897B; --teal-soft:#DDF0EE;
+  --ok:#2E7D54; --ok-soft:#DFF1E6;
+  --sedang:#8A6408; --sedang-soft:#FBF0D6;
+  --tinggi:#A8560F; --tinggi-soft:#FBE8D7;
+  --bahaya:#9E342A; --bahaya-soft:#F9E3E0;
+  --shadow:0 1px 2px rgba(8,36,40,.06), 0 8px 22px rgba(8,36,40,.07);
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1416; --surface:#132022; --sunk:#0A1112;
+    --ink:#E6EFEF; --ink2:#A7BDBE; --ink3:#788E90;
+    --line:#25383B; --line2:#32484C;
+    --teal:#5CC6CF; --teal2:#4FB3A6; --teal-soft:#102E33;
+    --ok:#6DC994; --ok-soft:#10291C;
+    --sedang:#E3BB62; --sedang-soft:#2B2413;
+    --tinggi:#EDA268; --tinggi-soft:#2E1E11;
+    --bahaya:#EF8A7C; --bahaya-soft:#2E1614;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 8px 22px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1416; --surface:#132022; --sunk:#0A1112;
+  --ink:#E6EFEF; --ink2:#A7BDBE; --ink3:#788E90;
+  --line:#25383B; --line2:#32484C;
+  --teal:#5CC6CF; --teal2:#4FB3A6; --teal-soft:#102E33;
+  --ok:#6DC994; --ok-soft:#10291C;
+  --sedang:#E3BB62; --sedang-soft:#2B2413;
+  --tinggi:#EDA268; --tinggi-soft:#2E1E11;
+  --bahaya:#EF8A7C; --bahaya-soft:#2E1614;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 8px 22px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  font-size:15px; line-height:1.55; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1080px; margin:0 auto; padding-inline:16px; padding-block:0 48px}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+
+header.top{padding-block:30px 8px}
+.kick{font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink3); margin:0 0 6px}
+h1{font-family:"Source Serif 4",Georgia,serif; font-weight:600; margin:0 0 10px;
+  font-size:clamp(27px,4.8vw,40px); line-height:1.12; letter-spacing:-.01em; text-wrap:balance}
+.lede{margin:0; color:var(--ink2); max-width:70ch}
+
+.bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:18px 0 8px}
+.chip{display:inline-flex; align-items:baseline; gap:7px; background:var(--surface);
+  border:1px solid var(--line); border-radius:99px; padding:5px 12px; font-size:12.5px; color:var(--ink2)}
+.chip b{color:var(--ink); font-weight:600}
+
+.notice{border-left:3px solid var(--teal); background:var(--teal-soft); border-radius:0 5px 5px 0;
+  padding:12px 15px; margin:22px 0 26px; font-size:13.5px; color:var(--ink2)}
+.notice b{color:var(--ink)}
+.notice code{font-family:"IBM Plex Mono",monospace; font-size:.92em; background:var(--surface);
+  padding:1px 5px; border-radius:3px; color:var(--ink)}
+
+h2.sect{font-family:"Source Serif 4",Georgia,serif; font-size:19px; font-weight:600;
+  margin:34px 0 4px; letter-spacing:-.005em}
+p.sectsub{margin:0 0 16px; color:var(--ink3); font-size:13.5px; max-width:68ch}
+
+.tiles{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+@media (max-width:720px){.tiles{grid-template-columns:1fr}}
+
+a.tile{display:flex; flex-direction:column; gap:10px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r); padding:20px; box-shadow:var(--shadow);
+  text-decoration:none; color:inherit; position:relative; transition:border-color .15s, transform .15s}
+a.tile:hover{border-color:var(--teal2)}
+a.tile:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
+.tile.disabled{opacity:.62; cursor:default; pointer-events:none}
+
+.tilehead{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.tileno{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--surface);
+  background:var(--teal); border-radius:5px; padding:3px 8px; flex:none}
+.tile.disabled .tileno{background:var(--ink3)}
+.badge{font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
+  border-radius:99px; padding:3px 10px; flex:none; white-space:nowrap}
+.badge.selesai{background:var(--ok-soft); color:var(--ok)}
+.badge.segera{background:var(--sedang-soft); color:var(--sedang)}
+
+.tile h3{font-family:"Source Serif 4",Georgia,serif; font-size:19px; font-weight:600; margin:2px 0 0}
+.tile p{margin:0; font-size:13.5px; color:var(--ink2); flex:1}
+.tileaudience{font-size:11.5px; color:var(--ink3); font-family:"IBM Plex Mono",monospace}
+.tilefoot{display:flex; align-items:center; justify-content:space-between; margin-top:4px;
+  padding-top:12px; border-top:1px solid var(--line); font-size:12.5px; color:var(--teal); font-weight:500}
+.tile.disabled .tilefoot{color:var(--ink3)}
+.tilefoot .arr{transition:transform .15s}
+a.tile:hover .tilefoot .arr{transform:translateX(3px)}
+
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 0}
+.flowstep{background:var(--sunk); border-radius:6px; padding:6px 12px; font-size:12.5px; color:var(--ink2)}
+.flowstep b{color:var(--ink)}
+.flowarr{color:var(--ink3); font-size:14px}
+
+.rules{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px}
+@media (max-width:720px){.rules{grid-template-columns:1fr}}
+.rule{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px}
+.rule h4{margin:0 0 6px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.rule p{margin:0; font-size:13px; color:var(--ink2)}
+
+footer.foot{margin-top:36px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink3)}
+footer.foot p{margin:0 0 6px; max-width:78ch}
+code.k{font-family:"IBM Plex Mono",monospace; font-size:.9em; background:var(--teal-soft);
+  color:var(--ink); padding:1px 5px; border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <p class="kick">Universitas Pasundan &middot; Kontrak 1996/LL4/PG/2026 &middot; Tahun ke-2 &middot; Beranda dashboard</p>
+    <h1>Dashboard prediksi risiko stunting</h1>
+    <p class="lede">Titik masuk ke seluruh panel. Keempat panel sudah selesai dan berjalan
+    sepenuhnya di peramban ini &mdash; tanpa internet, tanpa data anak yang meninggalkan
+    perangkat. Pilih panel sesuai keperluan.</p>
+    <div class="bar">
+      <span class="chip">Panel selesai <b class="num">4</b> / 4</span>
+      <span class="chip">Model peramban <b>GA-LSTM</b> &middot; <b class="num">2.945</b> parameter</span>
+      <span class="chip">Sumber <b>prediksi.csv</b> &middot; 25 Sep 2026</span>
+    </div>
+  </header>
+
+  <div class="notice">
+    <b>Cara pakai berkas ini.</b> Dibuka lewat <code>file:///</code> dari cakram &mdash;
+    tautan di bawah menuju berkas -mandiri yang sama di
+    folder ini. Bila halaman ini diterbitkan daring, tautannya otomatis menuju versi tanpa
+    -mandiri.
+  </div>
+
+  <h2 class="sect">Panel</h2>
+  <p class="sectsub">Diurutkan menurut alur kerja: prediksi dipakai kader, pemeriksa model dan
+  peragaan dipakai peneliti/tenaga gizi.</p>
+
+  <div class="tiles">
+    <a class="tile" href="dashboard-prediksi-mandiri.html">
+      <div class="tilehead">
+        <span class="tileno">Panel 1</span>
+        <span class="badge selesai">Selesai</span>
+      </div>
+      <h3>Prediksi</h3>
+      <p class="tileaudience">untuk kader &middot; posyandu</p>
+      <p>Masukkan tiga penimbangan berjarak tiga bulan, dapatkan perkiraan risiko stunting
+      anak tiga bulan ke depan. HAZ/WAZ dihitung langsung di perangkat, jendela yang tidak
+      memenuhi syarat ditolak &mdash; bukan ditebak.</p>
+      <div class="tilefoot"><span>dashboard-prediksi-mandiri.html</span><span class="arr">&rarr;</span></div>
+    </a>
+
+    <a class="tile" href="pemeriksa-model-mandiri.html">
+      <div class="tilehead">
+        <span class="tileno">Panel 2</span>
+        <span class="badge selesai">Selesai</span>
+      </div>
+      <h3>Pemeriksa model</h3>
+      <p class="tileaudience">untuk peneliti &middot; tenaga gizi</p>
+      <p>Membenarkan angka sebelum dipakai: kalibrasi, sebaran ambang keputusan, confusion
+      matrix, dan perbandingan GA/CSA/ACO &mdash; bukan hanya lewat akurasi.</p>
+      <div class="tilefoot"><span>pemeriksa-model-mandiri.html</span><span class="arr">&rarr;</span></div>
+    </a>
+
+    <a class="tile" href="peta-pencarian-mandiri.html">
+      <div class="tilehead">
+        <span class="tileno">Panel 3</span>
+        <span class="badge selesai">Selesai</span>
+      </div>
+      <h3>Peta pencarian</h3>
+      <p class="tileaudience">untuk peneliti</p>
+      <p>3.375 konfigurasi hiperparameter dari pencarian menyeluruh: bentuk ruang pencarian,
+      seberapa dekat GA/CSA/ACO mencapai optimum sebenarnya, dan berapa ongkos komputasinya
+      dibanding pencarian menyeluruh.</p>
+      <div class="tilefoot"><span>peta-pencarian-mandiri.html</span><span class="arr">&rarr;</span></div>
+    </a>
+
+    <a class="tile" href="latih-peragaan-mandiri.html">
+      <div class="tilehead">
+        <span class="tileno">Panel 4</span>
+        <span class="badge selesai">Selesai</span>
+      </div>
+      <h3>Peragaan pelatihan</h3>
+      <p class="tileaudience">untuk pengajaran &middot; demonstrasi</p>
+      <p>Melatih ulang LSTM langsung di peramban dengan TensorFlow.js atas dataset bersih
+      pilihan sendiri. Berkas terpisah dengan sengaja &mdash; modelnya tidak punya jalan ke
+      panel prediksi.</p>
+      <div class="tilefoot"><span>latih-peragaan-mandiri.html</span><span class="arr">&rarr;</span></div>
+    </a>
+  </div>
+
+  <h2 class="sect">Alur kerja</h2>
+  <p class="sectsub">Dua aturan yang mengikat seluruh panel, tidak boleh dilanggar.</p>
+  <div class="rules">
+    <div class="rule">
+      <h4>Satu checkpoint</h4>
+      <p>Seluruh panel dan API nanti membaca bobot dari <b>satu kali pelatihan yang sama</b>
+      &mdash; dijamin oleh sidik (SHA-256) yang tertanam di tiap panel. Bila sidik berbeda,
+      panel-panel itu tidak lagi mewakili model yang sama.</p>
+    </div>
+    <div class="rule">
+      <h4>A mendahului B</h4>
+      <p>Ambang keputusan (&tau;) yang dipakai Panel 1 ditetapkan dari analisis di Panel 2,
+      bukan ditebak. Panel 1 tidak diturunkan ke lapangan sebelum Panel 2 menunjukkan
+      modelnya layak.</p>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p><b>Bukan diagnosis.</b> Seluruh panel prediksi memberi perkiraan risiko, bukan
+    keputusan medis. Keputusan rujukan tetap pada tenaga kesehatan.</p>
+    <p>Model dilatih atas 3.258 jendela dari 1.715 anak data iPosyandu, didominasi Jawa
+    Barat. Sidik model &mdash; GA <code class="k">sha256:0649994f&hellip;</code>,
+    CSA <code class="k">sha256:dbfc3a9b&hellip;</code>,
+    ACO <code class="k">sha256:a98d5680&hellip;</code>.</p>
+  </footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!--HEAD-->
+<title>Kohor Posyandu — Prediksi Stunting</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#F1F5F5; --surface:#FFFFFF; --sunk:#E7EFEF;
+  --ink:#122428; --ink2:#41575C; --ink3:#6C8288;
+  --line:#D2E0E0; --line2:#B5CBCB;
+  --teal:#046A74; --teal2:#00897B; --teal-soft:#DDF0EE;
+  --ok:#2E7D54; --ok-soft:#DFF1E6;
+  --sedang:#8A6408; --sedang-soft:#FBF0D6;
+  --tinggi:#A8560F; --tinggi-soft:#FBE8D7;
+  --bahaya:#9E342A; --bahaya-soft:#F9E3E0;
+  --abu:#6C8288; --abu-soft:#E9EFEF;
+  --r:8px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1416; --surface:#132022; --sunk:#0A1112;
+    --ink:#E6EFEF; --ink2:#A7BDBE; --ink3:#788E90;
+    --line:#25383B; --line2:#32484C;
+    --teal:#5CC6CF; --teal2:#4FB3A6; --teal-soft:#102E33;
+    --ok:#6DC994; --ok-soft:#10291C;
+    --sedang:#E3BB62; --sedang-soft:#2B2413;
+    --tinggi:#EDA268; --tinggi-soft:#2E1E11;
+    --bahaya:#EF8A7C; --bahaya-soft:#2E1614;
+    --abu:#8FA3A5; --abu-soft:#1A2729;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1416; --surface:#132022; --sunk:#0A1112;
+  --ink:#E6EFEF; --ink2:#A7BDBE; --ink3:#788E90;
+  --line:#25383B; --line2:#32484C;
+  --teal:#5CC6CF; --teal2:#4FB3A6; --teal-soft:#102E33;
+  --ok:#6DC994; --ok-soft:#10291C;
+  --sedang:#E3BB62; --sedang-soft:#2B2413;
+  --tinggi:#EDA268; --tinggi-soft:#2E1E11;
+  --bahaya:#EF8A7C; --bahaya-soft:#2E1614;
+  --abu:#8FA3A5; --abu-soft:#1A2729;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif; font-size:14.5px; line-height:1.5;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:1280px; margin:0 auto; padding:0 16px 40px}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+header.top{display:flex; flex-wrap:wrap; gap:10px 24px; align-items:flex-end; justify-content:space-between; padding:16px 0 12px}
+header.top > div:first-child{flex:1 1 560px; min-width:0}
+.back{display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--teal); text-decoration:none; margin-bottom:8px}
+.back:hover{text-decoration:underline}
+.kick{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin:0 0 4px}
+h1{font-family:"Source Serif 4",Georgia,serif; font-weight:600; margin:0 0 4px; font-size:clamp(23px,3.6vw,31px); line-height:1.15; letter-spacing:-.01em}
+.lede{margin:0; color:var(--ink2); max-width:70ch; font-size:13.5px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.chip{background:var(--surface); border:1px solid var(--line); border-radius:99px; padding:3px 11px; font-size:12px; color:var(--ink2)}
+.chip b{color:var(--ink); font-weight:600}
+.act{display:flex; flex-wrap:wrap; gap:8px}
+button,.btn{font:inherit; font-size:13px; border-radius:6px; cursor:pointer; padding:8px 14px; border:1px solid transparent; text-decoration:none; display:inline-flex; align-items:center; gap:6px}
+.b1{background:var(--teal); color:#fff; font-weight:500}
+.b1:hover{background:var(--teal2)}
+.b2{background:var(--surface); color:var(--ink); border-color:var(--line2)}
+.b2:hover{background:var(--sunk)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--teal); outline-offset:1px}
+.sumber{font-size:12px; color:var(--ink3); margin-top:6px; text-align:right}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px}
+.card h2{font-size:13.5px; font-weight:600; margin:0 0 2px}
+.card .sub{margin:0 0 10px; font-size:12px; color:var(--ink3)}
+
+/* status kosong */
+.kosong{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:16px}
+@media (max-width:860px){.kosong{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line2); border-radius:var(--r); padding:34px 18px; text-align:center; color:var(--ink2); background:var(--surface)}
+.drop.aktif{border-color:var(--teal); background:var(--teal-soft)}
+.drop p{margin:6px 0}
+table.fmt{width:100%; border-collapse:collapse; font-size:12.5px}
+table.fmt td{border-top:1px solid var(--line); padding:5px 6px; vertical-align:top}
+table.fmt{table-layout:fixed}
+table.fmt td:first-child{font-family:"IBM Plex Mono",monospace; width:42%; overflow-wrap:anywhere; color:var(--ink)}
+.galat{border-left:3px solid var(--bahaya); background:var(--bahaya-soft); color:var(--ink); padding:9px 12px; border-radius:0 5px 5px 0; margin:0 0 12px; font-size:13px}
+
+/* KPI */
+.kpi{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:12px}
+@media (max-width:860px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:10px 14px}
+.tile .lbl{font-size:12px; color:var(--ink3)}
+.tile .val{font-family:"IBM Plex Mono",monospace; font-size:28px; font-weight:500; line-height:1.15; font-variant-numeric:tabular-nums}
+.tile .ket{font-size:11.5px; color:var(--ink3)}
+.tile.utama{border-color:var(--bahaya); box-shadow:inset 3px 0 0 var(--bahaya)}
+.tile.utama .val{color:var(--bahaya)}
+
+.main{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:12px; align-items:start}
+@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex; flex-direction:column; gap:12px}
+
+/* filter + tabel */
+.filter{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+.filter button{padding:5px 11px; font-size:12.5px; background:var(--surface); border-color:var(--line2); color:var(--ink2)}
+.filter button[aria-pressed="true"]{background:var(--teal); color:#fff; border-color:var(--teal)}
+.tabwrap{overflow:auto; max-height:max(320px, calc(100vh - 330px)); border:1px solid var(--line); border-radius:6px}
+table.daftar{width:100%; border-collapse:collapse; font-size:13px; min-width:640px}
+table.daftar th{position:sticky; top:0; background:var(--sunk); text-align:left; font-weight:600; font-size:11.5px; color:var(--ink2); padding:7px 8px; border-bottom:1px solid var(--line2); white-space:nowrap}
+table.daftar td{padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:middle; white-space:nowrap}
+table.daftar tr.baris{cursor:pointer}
+table.daftar tr.baris:hover td{background:var(--sunk)}
+table.daftar tr.pilih td{background:var(--teal-soft)}
+td.r,th.r{text-align:right}
+.pel{display:flex; align-items:center; gap:8px; justify-content:flex-end}
+.pelbar{width:64px; height:6px; background:var(--sunk); border-radius:99px; position:relative; overflow:visible}
+.pelbar i{position:absolute; left:0; top:0; bottom:0; border-radius:99px}
+.pelbar .tau{position:absolute; top:-3px; bottom:-3px; width:1.5px; background:var(--ink)}
+.kat{display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:2px 10px; font-size:12px; font-weight:600}
+.kat::before{content:""; width:7px; height:7px; border-radius:99px; background:currentColor}
+.k-rendah{background:var(--ok-soft); color:var(--ok)}
+.k-sedang{background:var(--sedang-soft); color:var(--sedang)}
+.k-tinggi{background:var(--tinggi-soft); color:var(--tinggi)}
+.k-sangat{background:var(--bahaya-soft); color:var(--bahaya)}
+.k-tolak{background:var(--abu-soft); color:var(--abu)}
+.chk{accent-color:var(--teal); width:15px; height:15px}
+.hazneg{color:var(--bahaya); font-weight:600}
+
+/* sebaran */
+.sebar{display:flex; height:14px; border-radius:99px; overflow:hidden; background:var(--sunk); margin:6px 0 10px}
+.sebar i{display:block; height:100%}
+.legend{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; font-size:12.5px}
+.legend span{display:flex; align-items:center; gap:7px}
+.legend .dot{width:9px; height:9px; border-radius:99px; flex:none}
+.legend b{font-family:"IBM Plex Mono",monospace; margin-left:auto}
+
+/* rincian */
+dl.fakta{display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0 0; font-size:12.5px}
+dl.fakta dt{color:var(--ink3)}
+dl.fakta dd{margin:0; font-family:"IBM Plex Mono",monospace}
+.besar{display:flex; align-items:baseline; gap:8px; margin:2px 0 4px}
+.besar .n{font-family:"IBM Plex Mono",monospace; font-size:32px; font-weight:500; line-height:1}
+.tolakbox{border-left:3px solid var(--abu); background:var(--abu-soft); padding:8px 11px; border-radius:0 5px 5px 0; font-size:12.5px; margin-top:6px}
+.tolakbox code{font-family:"IBM Plex Mono",monospace; font-size:11px}
+svg.grafik{width:100%; height:auto; display:block}
+svg text{font-family:"IBM Plex Mono",monospace; fill:var(--ink3)}
+
+.rujuk ol{margin:6px 0 10px; padding-left:20px; font-size:12.5px; max-height:120px; overflow:auto}
+.catat{font-size:12px; color:var(--ink3); margin:0}
+footer.foot{margin-top:18px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--ink3)}
+footer.foot p{margin:0 0 5px; max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="back" href="<!--BERANDA-->">&larr; Beranda</a>
+      <p class="kick">Panel 1 · Kohor posyandu · untuk tenaga gizi Puskesmas</p>
+      <h1>Kohor posyandu: anak mana yang perlu diperhatikan</h1>
+      <p class="lede">Muat berkas penimbangan satu posyandu. Setiap anak diprediksi peluangnya
+      berstatus stunting tiga bulan ke depan dan diurutkan dari yang paling berisiko. Data tidak
+      meninggalkan perangkat ini.</p>
+      <div class="chips">
+        <span class="chip">Model <b>GA-LSTM</b></span>
+        <span class="chip">Ambang operasi <b class="num">τ = <span id="tauChip"></span></b></span>
+        <span class="chip">Sidik <b class="num" id="sidikChip"></b></span>
+        <a class="chip" href="<!--SATUANAK-->" style="text-decoration:none">Hitung satu anak &rarr;</a>
+      </div>
+    </div>
+    <div>
+      <div class="act">
+        <label class="btn b1" for="berkas">Pilih berkas CSV</label>
+        <input type="file" id="berkas" accept=".csv,text/csv" hidden>
+        <button class="b2" id="contoh">Muat contoh kohor</button>
+        <button class="b2" id="templat">Unduh templat</button>
+      </div>
+      <p class="sumber" id="sumber"></p>
+    </div>
+  </header>
+
+  <div id="galat" class="galat" hidden></div>
+
+  <!-- status kosong -->
+  <section id="vKosong" class="kosong">
+    <div class="drop" id="drop">
+      <p style="font-size:15px; color:var(--ink)"><b>Seret berkas CSV ke sini</b></p>
+      <p>atau pakai tombol <b>Pilih berkas CSV</b> di atas.</p>
+      <p class="catat" style="margin-top:12px">Satu baris = satu penimbangan. Boleh berisi penimbangan bulanan;
+      halaman ini memilih sendiri penimbangan yang sesuai jadwal model.</p>
+    </div>
+    <div class="card">
+      <h2>Isi berkas</h2>
+      <p class="sub">Pemisah koma atau titik koma. Kolom lain diabaikan.</p>
+      <table class="fmt">
+        <tr><td>id_anak</td><td>Wajib. Kode atau nama anak (hanya tampil di perangkat ini).</td></tr>
+        <tr><td>jenis_kelamin</td><td>Wajib. L atau P.</td></tr>
+        <tr><td>umur_bulan</td><td>Wajib, atau ganti dengan <span class="num">tanggal_lahir</span> + <span class="num">tanggal_ukur</span> (YYYY-MM-DD).</td></tr>
+        <tr><td>tinggi_cm, berat_kg</td><td>Wajib.</td></tr>
+        <tr><td>berat_lahir, anak_ke, asi_eksklusif_bln</td><td>Boleh kosong. Cukup diisi pada satu baris anak itu.</td></tr>
+        <tr><td>imd, vit_a_agustus, vit_a_februari, bcg, hepatitis_b0, dpthb1–3, campak_mr, polio1–4, ipv</td><td>Boleh kosong. Isi 1/ya atau 0/tidak.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- dashboard -->
+  <section id="vIsi" hidden>
+    <div class="kpi">
+      <div class="tile"><div class="lbl">Anak dalam kohor</div><div class="val" id="kTotal"></div><div class="ket" id="kTotalKet"></div></div>
+      <div class="tile"><div class="lbl">Dapat diprediksi</div><div class="val" id="kBisa"></div><div class="ket" id="kBisaKet"></div></div>
+      <div class="tile utama"><div class="lbl">Perlu perhatian</div><div class="val" id="kAtas"></div><div class="ket">peluang di atas ambang τ</div></div>
+      <div class="tile"><div class="lbl">Sudah stunting</div><div class="val" id="kKini"></div><div class="ket">HAZ &lt; −2 pada penimbangan terakhir</div></div>
+      <div class="tile"><div class="lbl">Tidak dapat diprediksi</div><div class="val" id="kTolak"></div><div class="ket">penimbangan belum sesuai jadwal</div></div>
+    </div>
+
+    <div class="main">
+      <div class="card">
+        <h2>Daftar telaah</h2>
+        <p class="sub">Diurutkan dari peluang tertinggi. Klik baris untuk melihat rincian; centang untuk memasukkan ke daftar rujukan/pantau.</p>
+        <div class="filter" role="group" aria-label="Saring daftar">
+          <button data-f="semua" aria-pressed="true">Semua <span class="num" id="fSemua"></span></button>
+          <button data-f="atas" aria-pressed="false">Perlu perhatian <span class="num" id="fAtas"></span></button>
+          <button data-f="kini" aria-pressed="false">Sudah stunting <span class="num" id="fKini"></span></button>
+          <button data-f="tolak" aria-pressed="false">Tidak dapat diprediksi <span class="num" id="fTolak"></span></button>
+        </div>
+        <div class="tabwrap">
+          <table class="daftar">
+            <thead><tr>
+              <th title="Masukkan ke daftar rujukan/pantau">Rujuk</th><th>Anak</th><th>JK</th>
+              <th class="r">Umur terakhir</th><th>HAZ (jendela)</th><th class="r">HAZ terakhir</th>
+              <th class="r">Peluang stunting</th><th>Kategori</th>
+            </tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h2>Sebaran kategori risiko</h2>
+          <p class="sub">Anak yang dapat diprediksi. Batas kategori dari ambang τ.</p>
+          <div class="sebar" id="sebar"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="card" id="rincian">
+          <h2>Rincian anak</h2>
+          <p class="sub" id="rSub">Pilih satu baris pada daftar.</p>
+          <div id="rIsi" hidden></div>
+        </div>
+
+        <div class="card rujuk">
+          <h2>Daftar rujukan / pantau <span class="num" id="nRujuk">(0)</span></h2>
+          <p class="sub">Disusun oleh tenaga gizi dari daftar telaah. Keputusan rujukan tetap pada tenaga kesehatan.</p>
+          <ol id="lRujuk"></ol>
+          <div class="act">
+            <button class="b1" id="unduhRujuk" disabled>Unduh daftar (CSV)</button>
+            <button class="b2" id="atasKeRujuk">Tambahkan semua yang perlu perhatian</button>
+            <button class="b2" id="hapusRujuk">Kosongkan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>Bukan diagnosis.</b> Peluang adalah perkiraan risiko dari model, bukan keputusan medis.</p>
+    <p>Jendela prediksi mengikuti aturan data latih: penimbangan pada umur s, s+3, dan s+6 bulan
+    (s = 0, 3, …, 15; toleransi ±1 bulan), prediksi untuk umur s+9 bulan, paling lambat 24 bulan.
+    HAZ dan WAZ dihitung dengan tabel LMS Standar Pertumbuhan Anak WHO 2006.</p>
+    <p>Model dilatih atas 3.258 jendela dari 1.715 anak data iPosyandu, didominasi Jawa Barat;
+    hasilnya belum tentu berlaku untuk daerah lain.</p>
+  </footer>
+</div>
+
+<script>window.App = window.App || {};</script>
+<script>/*MESIN*/</script>
+<script>/*KOHOR*/</script>
+<script>
+(function () {
+  'use strict';
+  var MODEL_JSON = /*MODEL*/;
+  var LMS = /*LMS*/;
+  var CONTOH = /*CONTOH*/;
+  var TEMPLAT = /*TEMPLAT*/;
+  var M = App.Mesin.muatModel(MODEL_JSON), K = App.Kohor;
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null, filter = 'semua', pilih = null, rujuk = [];
+  var WARNA = { rendah: 'var(--ok)', sedang: 'var(--sedang)', tinggi: 'var(--tinggi)', sangat: 'var(--bahaya)' };
+  var NAMAKAT = { rendah: 'Rendah', sedang: 'Sedang', tinggi: 'Tinggi', sangat: 'Sangat tinggi' };
+  var fmt1 = function (v) { return v === null || v === undefined ? '—' : v.toFixed(1).replace('.', ','); };
+  var fmt2 = function (v) { return v === null || v === undefined ? '—' : (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ','); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  $('tauChip').textContent = M.ambang.toFixed(4).replace('.', ',');
+  $('sidikChip').textContent = M.sidik.replace('sha256:', '').slice(0, 16) + '…';
+
+  /* ---------- muat ---------- */
+  function muat(teks, nama) {
+    $('galat').hidden = true;
+    var r;
+    try { r = K.hitungKohor(teks, App.Mesin, M, LMS); } catch (e) { r = { galat: 'Berkas tidak dapat dibaca: ' + e.message }; }
+    if (r.galat) { $('galat').textContent = r.galat; $('galat').hidden = false; return; }
+    data = r; pilih = null; rujuk = []; filter = 'semua';
+    $('sumber').textContent = nama + ' · ' + r.ringkas.penimbangan + ' baris penimbangan';
+    $('vKosong').hidden = true; $('vIsi').hidden = false;
+    gambarSemua();
+    var pertama = urut(data.anak)[0];
+    if (pertama) pilihAnak(pertama.id);
+  }
+  $('berkas').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var fr = new FileReader(); fr.onload = function () { muat(fr.result, f.name); }; fr.readAsText(f);
+    e.target.value = '';
+  });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('aktif'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('aktif'); }); });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer.files[0]; if (!f) return;
+    var fr = new FileReader(); fr.onload = function () { muat(fr.result, f.name); }; fr.readAsText(f);
+  });
+  $('contoh').addEventListener('click', function () {
+    muat(CONTOH, 'Contoh kohor: 40 anak dari cuplikan data iPosyandu (anonim, bukan satu posyandu nyata)');
+  });
+  function unduh(isi, nama) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + isi], { type: 'text/csv;charset=utf-8' }));
+    a.download = nama; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $('templat').addEventListener('click', function () { unduh(TEMPLAT, 'templat_kohor_posyandu.csv'); });
+
+  /* ---------- urutan & saring ---------- */
+  function urut(a) {
+    return a.slice().sort(function (x, y) {
+      if (!!x.tolak !== !!y.tolak) return x.tolak ? 1 : -1;
+      if (x.tolak) return String(x.id).localeCompare(String(y.id), 'id', { numeric: true });
+      return y.peluang - x.peluang;
+    });
+  }
+  function lolos(a) {
+    if (filter === 'atas') return !a.tolak && a.positif;
+    if (filter === 'kini') return a.stuntingKini === true;
+    if (filter === 'tolak') return !!a.tolak;
+    return true;
+  }
+
+  /* ---------- grafik ---------- */
+  function mini(a) {
+    if (!a.jendela) return '<span class="catat">—</span>';
+    var w = 86, h = 24, y = function (z) { return 2 + (h - 4) * (1 - (Math.max(-6, Math.min(2, z)) + 6) / 8); };
+    var x = function (i) { return 6 + i * ((w - 12) / 2); };
+    var pts = a.jendela.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v.haz).toFixed(1); }).join(' ');
+    var dots = a.jendela.map(function (v, i) {
+      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v.haz).toFixed(1) + '" r="2.4" fill="' + (v.haz < -2 ? 'var(--bahaya)' : 'var(--teal)') + '"/>';
+    }).join('');
+    return '<svg width="' + w + '" height="' + h + '" role="img" aria-label="HAZ tiga penimbangan">' +
+      '<line x1="0" x2="' + w + '" y1="' + y(-2).toFixed(1) + '" y2="' + y(-2).toFixed(1) + '" stroke="var(--bahaya)" stroke-dasharray="2 2" stroke-width="1" opacity=".6"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="var(--teal)" stroke-width="1.5"/>' + dots + '</svg>';
+  }
+
+  function grafikRinci(a) {
+    var W = 360, H = 140, L = 30, R = 10, T = 10, B = 24;
+    var zs = (a.semua || []).map(function (v) { return v.haz; }).filter(function (z) { return z !== null; });
+    var bawah = Math.min(-4, Math.floor(Math.min.apply(null, zs.concat([0])) - 0.5));
+    var atas = Math.max(2, Math.ceil(Math.max.apply(null, zs.concat([0])) + 0.5));
+    var x = function (u) { return L + (W - L - R) * (u / 24); };
+    var y = function (z) { return T + (H - T - B) * (1 - (Math.max(bawah, Math.min(atas, z)) - bawah) / (atas - bawah)); };
+    var s = '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lintasan HAZ anak menurut umur">';
+    s += '<rect x="' + L + '" y="' + y(-2) + '" width="' + (W - L - R) + '" height="' + (y(bawah) - y(-2)) + '" fill="var(--bahaya-soft)"/>';
+    var garis = []; for (var g = Math.ceil(bawah / 2) * 2; g <= atas; g += 2) garis.push(g);
+    garis.forEach(function (z) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(z) + '" y2="' + y(z) + '" stroke="var(--line)" stroke-width="1"/>' +
+           '<text x="' + (L - 5) + '" y="' + (y(z) + 3.5) + '" font-size="9" text-anchor="end">' + (z < 0 ? '−' : '') + Math.abs(z) + '</text>';
+    });
+    [0, 6, 12, 18, 24].forEach(function (u) {
+      s += '<text x="' + x(u) + '" y="' + (H - 8) + '" font-size="9" text-anchor="middle">' + u + '</text>';
+    });
+    s += '<text x="' + (W - R) + '" y="' + (H - 0.5) + '" font-size="8.5" text-anchor="end">umur (bulan)</text>';
+    s += '<text x="' + (L + 4) + '" y="' + (y(-2) + 11) + '" font-size="8.5" fill="var(--bahaya)">HAZ &lt; −2: stunting</text>';
+    var semua = (a.semua || []).filter(function (v) { return v.haz !== null && v.umur !== null && v.umur <= 24; });
+    if (semua.length > 1) s += '<polyline points="' + semua.map(function (v) { return x(v.umur).toFixed(1) + ',' + y(v.haz).toFixed(1); }).join(' ') + '" fill="none" stroke="var(--line2)" stroke-width="1.2"/>';
+    semua.forEach(function (v) {
+      var dipakai = a.jendela && a.jendela.indexOf(v) >= 0;
+      s += '<circle cx="' + x(v.umur).toFixed(1) + '" cy="' + y(v.haz).toFixed(1) + '" r="' + (dipakai ? 4 : 2.5) + '" fill="' + (dipakai ? 'var(--teal)' : 'var(--line2)') + '"/>';
+    });
+    if (!a.tolak) {
+      var up = a.umurPrediksi, c = WARNA[a.kategori.kunci];
+      s += '<line x1="' + x(up) + '" x2="' + x(up) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + c + '" stroke-dasharray="3 3"/>' +
+           '<text x="' + (x(up) - 4) + '" y="' + (T + 9) + '" font-size="9" text-anchor="end" fill="' + c + '">prediksi ' + fmt1(up) + ' bln</text>';
+    }
+    return s + '</svg>';
+  }
+
+  /* ---------- gambar ---------- */
+  function gambarSemua() {
+    var r = data.ringkas;
+    $('kTotal').textContent = r.total;
+    $('kTotalKet').textContent = r.penimbangan + ' baris penimbangan';
+    $('kBisa').textContent = r.bisa;
+    $('kBisaKet').textContent = Math.round(100 * r.bisa / r.total) + '% dari kohor';
+    $('kAtas').textContent = r.diAtasAmbang;
+    $('kKini').textContent = r.stuntingKini;
+    $('kTolak').textContent = r.tolak;
+    $('fSemua').textContent = r.total; $('fAtas').textContent = r.diAtasAmbang;
+    $('fKini').textContent = r.stuntingKini; $('fTolak').textContent = r.tolak;
+    var seb = '', leg = '';
+    ['rendah', 'sedang', 'tinggi', 'sangat'].forEach(function (k) {
+      var n = r.kategori[k];
+      if (n) seb += '<i style="width:' + (100 * n / Math.max(1, r.bisa)) + '%;background:' + WARNA[k] + '" title="' + NAMAKAT[k] + ': ' + n + '"></i>';
+      leg += '<span><i class="dot" style="background:' + WARNA[k] + '"></i>' + NAMAKAT[k] + '<b>' + n + '</b></span>';
+    });
+    $('sebar').innerHTML = seb; $('legend').innerHTML = leg;
+    document.querySelectorAll('.filter button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === filter)); });
+    gambarTabel(); gambarRujuk();
+  }
+
+  function gambarTabel() {
+    var tau = M.ambang * 100;
+    $('tb').innerHTML = urut(data.anak).filter(lolos).map(function (a) {
+      var kat = a.tolak ? '<span class="kat k-tolak" title="' + esc(a.tolak[0][1]) + '">Tidak dapat diprediksi</span>'
+                        : '<span class="kat k-' + a.kategori.kunci + '">' + a.kategori.label + '</span>';
+      var pel = a.tolak ? '<span class="catat">—</span>' :
+        '<div class="pel"><span class="num">' + fmt1(a.peluang * 100) + '%</span><span class="pelbar"><i style="width:' +
+        Math.max(2, a.peluang * 100).toFixed(1) + '%;background:' + WARNA[a.kategori.kunci] + '"></i><span class="tau" style="left:' + tau.toFixed(1) + '%"></span></span></div>';
+      var hz = a.hazTerakhir;
+      return '<tr class="baris' + (pilih === a.id ? ' pilih' : '') + '" data-id="' + esc(a.id) + '" tabindex="0">' +
+        '<td><input type="checkbox" class="chk" aria-label="Rujuk ' + esc(a.id) + '"' + (rujuk.indexOf(a.id) >= 0 ? ' checked' : '') + '></td>' +
+        '<td><b>' + esc(a.id) + '</b></td><td>' + (a.sex || '?') + '</td>' +
+        '<td class="r num">' + fmt1(a.umurTerakhir) + ' bln</td>' +
+        '<td>' + mini(a) + '</td>' +
+        '<td class="r num' + (hz !== null && hz < -2 ? ' hazneg' : '') + '">' + fmt2(hz) + '</td>' +
+        '<td class="r">' + pel + '</td><td>' + kat + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="catat" style="padding:14px">Tidak ada anak pada saringan ini.</td></tr>';
+  }
+
+  function pilihAnak(id) {
+    pilih = id;
+    var a = data.anak.filter(function (x) { return x.id === id; })[0];
+    document.querySelectorAll('#tb tr.baris').forEach(function (tr) { tr.classList.toggle('pilih', tr.dataset.id === id); });
+    $('rSub').textContent = 'Anak ' + id + ' · ' + (a.sex === 'L' ? 'laki-laki' : a.sex === 'P' ? 'perempuan' : 'jenis kelamin ?') +
+      ' · ' + a.jumlahPenimbangan + ' penimbangan tercatat';
+    var h = '';
+    if (a.tolak) {
+      h += '<div class="tolakbox"><b>Tidak dapat diprediksi.</b><ul style="margin:4px 0 0; padding-left:18px">' +
+        a.tolak.map(function (g) { return '<li><code>' + g[0] + '</code> ' + esc(g[1]) + '</li>'; }).join('') + '</ul></div>';
+    } else {
+      h += '<div class="besar"><span class="n">' + fmt1(a.peluang * 100) + '</span><span class="catat">% peluang stunting pada umur ' +
+        fmt1(a.umurPrediksi) + ' bulan</span></div><span class="kat k-' + a.kategori.kunci + '">' + a.kategori.label + '</span>';
+    }
+    h += grafikRinci(a);
+    if (!a.tolak) {
+      h += '<dl class="fakta"><dt>Jadwal dipakai</dt><dd>' + a.jadwal + '–' + (a.jadwal + 3) + '–' + (a.jadwal + 6) + ' → ' + (a.jadwal + 9) + ' bln</dd>' +
+        '<dt>Penimbangan</dt><dd>' + a.jendela.map(function (v) { return fmt1(v.umur); }).join(' → ') + ' bln</dd>' +
+        '<dt>Tinggi / berat</dt><dd>' + a.jendela.map(function (v) { return fmt1(v.tinggi) + '/' + fmt1(v.berat); }).join(' → ') + '</dd>' +
+        '<dt>HAZ</dt><dd>' + a.jendela.map(function (v) { return fmt2(v.haz); }).join(' → ') + '</dd>' +
+        '<dt>Keputusan</dt><dd>' + (a.positif ? 'di atas ambang — perlu perhatian' : 'di bawah ambang') + '</dd>' +
+        '<dt>Atribut tercatat</dt><dd>' + a.atributTercatat + ' dari 17</dd></dl>';
+    }
+    $('rIsi').innerHTML = h; $('rIsi').hidden = false;
+  }
+
+  function gambarRujuk() {
+    var daftar = urut(data.anak).filter(function (a) { return rujuk.indexOf(a.id) >= 0; });
+    $('nRujuk').textContent = '(' + daftar.length + ')';
+    $('lRujuk').innerHTML = daftar.map(function (a) {
+      return '<li><b>' + esc(a.id) + '</b> · ' + (a.tolak ? 'tidak dapat diprediksi' : fmt1(a.peluang * 100) + '% · ' + a.kategori.label) +
+        (a.stuntingKini ? ' · sudah stunting' : '') + '</li>';
+    }).join('');
+    $('unduhRujuk').disabled = !daftar.length;
+  }
+
+  /* ---------- peristiwa ---------- */
+  document.querySelectorAll('.filter button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filter = b.dataset.f;
+      document.querySelectorAll('.filter button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      gambarTabel();
+    });
+  });
+  $('tb').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr.baris'); if (!tr) return;
+    var id = tr.dataset.id;
+    if (e.target.classList.contains('chk')) {
+      var i = rujuk.indexOf(id);
+      if (e.target.checked && i < 0) rujuk.push(id);
+      if (!e.target.checked && i >= 0) rujuk.splice(i, 1);
+      gambarRujuk(); return;
+    }
+    pilihAnak(id);
+  });
+  $('tb').addEventListener('keydown', function (e) {
+    var tr = e.target.closest('tr.baris');
+    if (tr && (e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); pilihAnak(tr.dataset.id); }
+  });
+  $('unduhRujuk').addEventListener('click', function () {
+    var d = urut(data.anak).filter(function (a) { return rujuk.indexOf(a.id) >= 0; });
+    var tg = new Date().toISOString().slice(0, 10);
+    unduh(K.keCSVRujukan(d), 'daftar_rujukan_' + tg + '.csv');
+  });
+  $('atasKeRujuk').addEventListener('click', function () {
+    data.anak.forEach(function (a) { if (!a.tolak && a.positif && rujuk.indexOf(a.id) < 0) rujuk.push(a.id); });
+    gambarTabel(); gambarRujuk();
+  });
+  $('hapusRujuk').addEventListener('click', function () { rujuk = []; gambarTabel(); gambarRujuk(); });
+})();
+</script>
+<!--FOOT-->
